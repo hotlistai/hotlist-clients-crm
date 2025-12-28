@@ -1,7 +1,9 @@
 # Multi-stage build for Laravel Wave SaaS CRM
-FROM php:8.3-fpm-alpine AS base
+# UPDATED: Changed from 8.3 to 8.4 to match composer requirements
+FROM php:8.4-fpm-alpine AS base
 
 # Install system dependencies
+# UPDATED: Added icu-dev for the intl extension
 RUN apk add --no-cache \
     nginx \
     supervisor \
@@ -14,9 +16,11 @@ RUN apk add --no-cache \
     git \
     curl \
     nodejs \
-    npm
+    npm \
+    icu-dev
 
 # Install PHP extensions
+# UPDATED: Added exif and intl
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) \
     pdo \
@@ -25,7 +29,9 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     gd \
     zip \
     pcntl \
-    bcmath
+    bcmath \
+    exif \
+    intl
 
 # Install Redis extension
 RUN apk add --no-cache pcre-dev $PHPIZE_DEPS \
