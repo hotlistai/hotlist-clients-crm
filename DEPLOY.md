@@ -1,11 +1,11 @@
-# HotList Digital CRM - Deployment Guide
+# HotList Clients CRM - Deployment Guide
 
 ## Overview
-This is a Laravel Wave SaaS CRM application configured for deployment on Coolify with dual domain setup.
+This is a Laravel Wave SaaS CRM application for managing HotList AI clients with Stripe integration, configured for deployment on Coolify.
 
 ### Domains
-- **Public Site**: hotlistdigital.com
-- **CRM/Admin**: crm.hotlistai.com
+- **Admin/Backend**: clients.hotlistai.com
+- **Customer Portal**: hotlistai.com/clients (subdirectory on main site)
 
 ## Prerequisites
 - Coolify server with Docker support
@@ -32,11 +32,11 @@ This is a Laravel Wave SaaS CRM application configured for deployment on Coolify
 Copy the following environment variables to Coolify:
 
 ```bash
-APP_NAME="HotList Digital"
+APP_NAME="HotList Clients"
 APP_ENV=production
 APP_KEY=base64:8dQ7xw/kM9EYMV4cUkzKgET8jF4P0M0TOmmqN05RN2w=
 APP_DEBUG=false
-APP_URL=https://hotlistdigital.com
+APP_URL=https://clients.hotlistai.com
 
 # Database - PostgreSQL
 DB_CONNECTION=pgsql
@@ -56,7 +56,7 @@ REDIS_PASSWORD=<your-redis-password>
 
 # Session Configuration
 SESSION_LIFETIME=9999
-SESSION_DOMAIN=.hotlistdigital.com
+SESSION_DOMAIN=.hotlistai.com
 
 # Mail Configuration
 MAIL_MAILER=smtp
@@ -65,8 +65,8 @@ MAIL_PORT=587
 MAIL_USERNAME=<your-mail-username>
 MAIL_PASSWORD=<your-mail-password>
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="noreply@hotlistdigital.com"
-MAIL_FROM_NAME="HotList Digital"
+MAIL_FROM_ADDRESS="noreply@hotlistai.com"
+MAIL_FROM_NAME="HotList Clients"
 
 # Wave Settings
 WAVE_DEMO=false
@@ -83,19 +83,18 @@ STRIPE_WEBHOOK_SECRET=<your-stripe-webhook-secret>
 ### 2. Domain Configuration
 
 #### In Coolify:
-1. Add both domains to your application:
-   - `hotlistdigital.com`
-   - `crm.hotlistai.com`
-2. Enable SSL/TLS certificates for both domains
-3. Set `hotlistdigital.com` as the primary domain
+1. Add the admin domain to your application:
+   - `clients.hotlistai.com`
+2. Enable SSL/TLS certificate
+3. Set as the primary domain
 
 #### DNS Configuration:
-Point both domains to your Coolify server's IP address:
+Point the domain to your Coolify server's IP address:
 ```
-A     hotlistdigital.com     -> <your-coolify-ip>
-A     crm.hotlistai.com      -> <your-coolify-ip>
-CNAME www.hotlistdigital.com -> hotlistdigital.com
+A     clients.hotlistai.com  -> 72.62.130.146
 ```
+
+**Note**: For the customer portal at `hotlistai.com/clients`, you'll configure this separately on your main HotList AI website to proxy/redirect to this CRM instance.
 
 ### 3. Database Setup
 
@@ -134,22 +133,24 @@ Follow the prompts to create your admin user.
 
 1. Go to Stripe Dashboard > Webhooks
 2. Add a new endpoint:
-   - URL: `https://hotlistdigital.com/webhook/stripe`
+   - URL: `https://clients.hotlistai.com/webhook/stripe`
    - Events: Select all subscription and payment events
 3. Copy the webhook secret to your environment variables
 
 ## Post-Deployment
 
 ### Verify Installation
-- Visit `https://hotlistdigital.com` - Should show public site
-- Visit `https://crm.hotlistai.com/admin` - Should show admin login
-- Visit `https://hotlistdigital.com/register` - Test registration flow
+- Visit `https://clients.hotlistai.com` - Should show client portal home
+- Visit `https://clients.hotlistai.com/admin` - Should show admin login
+- Visit `https://clients.hotlistai.com/register` - Test registration flow
+- Visit `https://clients.hotlistai.com/login` - Test client login
 
 ### Configure Application
-1. Log in to admin panel at `crm.hotlistai.com/admin`
-2. Set up subscription plans
+1. Log in to admin panel at `clients.hotlistai.com/admin`
+2. Set up subscription plans for HotList AI services
 3. Configure email templates
 4. Customize branding and themes
+5. Add your HotList AI clients as users
 
 ## Maintenance
 
